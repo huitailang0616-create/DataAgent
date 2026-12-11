@@ -49,3 +49,10 @@ INSERT INTO agent_datasource (id, agent_id, datasource_id, is_active, create_tim
 (3, 3, 1, 0, NOW(), NOW()),  -- 财务报表智能体使用生产环境数据库
 (4, 4, 1, 0, NOW(), NOW())  -- 库存管理智能体使用生产环境数据库
 ON DUPLICATE KEY UPDATE agent_id=VALUES(agent_id);
+
+INSERT INTO business_knowledge (id, business_term, description, synonyms, is_recall, agent_id, created_time, updated_time) VALUES
+(4, 'GMV', 'GMV是多少？GMV的计算口径：GMV = 已完成(completed)和待处理(pending)订单的total_amount之和，不含已取消(cancelled)订单。SQL: SELECT SUM(total_amount) FROM orders WHERE status IN (''completed'',''pending'')', '成交总额,交易总额', 1, 1, NOW(), NOW()),
+(5, '客单价', '客单价是多少？客单价的计算口径：客单价 = 订单总金额 / 订单数。用户客单价 SQL: SELECT SUM(total_amount)/COUNT(id) FROM orders GROUP BY user_id，不限定订单状态。', '平均订单金额,单均金额', 1, 1, NOW(), NOW()),
+(6, '复购用户', '复购用户有多少？复购用户的定义：下单次数>=2次的用户。SQL: SELECT COUNT(*) FROM (SELECT user_id FROM orders GROUP BY user_id HAVING COUNT(*)>=2) t', '回头客,多次购买用户', 1, 1, NOW(), NOW()),
+(7, '动销商品', '动销商品有哪些？动销商品的定义：出现在订单明细order_items中的商品，至少被购买过一次；未出现在order_items中的商品是未动销商品。', '已售商品,有销量商品', 1, 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE business_term=VALUES(business_term), description=VALUES(description), synonyms=VALUES(synonyms), is_recall=VALUES(is_recall);

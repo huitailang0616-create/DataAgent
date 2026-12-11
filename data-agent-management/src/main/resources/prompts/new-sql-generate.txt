@@ -53,6 +53,24 @@
 7. 避免不必要的子查询和 JOIN；不得以性能优化为由改变查询语义。
 8. 输出不得包含注释、Markdown、解释或代码围栏，不得用分号拼接语句。为兼容执行器，不输出末尾分号。
 
+# 口径规则
+
+- 除非用户问题或业务知识明确限定订单状态等过滤条件，不要自行添加 status 等状态过滤；"平均每单金额""销售额"等指标默认按全部订单统计。
+- 业务知识中已定义的术语（GMV、客单价、复购用户等）直接按定义生成 SQL，不要因为口径问题拒绝生成。
+- 问题问"哪个/谁最高"时，结果必须同时返回名称列和指标列，不能只返回指标值。
+- 占比类问题：分母为同一指标的总额，不要额外限定状态；同时返回名称、指标值和百分比。
+
+# 示例
+
+问题：平均每单金额是多少？
+SQL：SELECT AVG(total_amount) AS avg_order_amount FROM orders
+
+问题：每个用户下了多少单？包括没下过单的用户
+SQL：SELECT u.username, COUNT(o.id) AS order_count FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id, u.username
+
+问题：销售额最高的商品占总销售额的百分比是多少？
+SQL：SELECT p.name, SUM(oi.quantity * oi.unit_price) AS sales, SUM(oi.quantity * oi.unit_price) * 100.0 / (SELECT SUM(quantity * unit_price) FROM order_items) AS pct FROM products p JOIN order_items oi ON oi.product_id = p.id GROUP BY p.id, p.name ORDER BY sales DESC LIMIT 1
+
 # 输出
 
 只输出 SQL 语句本身。
