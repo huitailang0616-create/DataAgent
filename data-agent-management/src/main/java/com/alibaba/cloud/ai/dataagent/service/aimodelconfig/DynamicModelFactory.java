@@ -115,9 +115,12 @@ public class DynamicModelFactory {
 		Assert.hasText(config.getModelName(), "modelName must not be empty");
 	}
 
+	// Fix: some providers (e.g. DeepSeek) return Brotli (br) encoded responses when the client advertises it,
+	// and Spring RestClient cannot decode br bodies correctly (JSON parse sees only the first byte).
+	// Restrict Accept-Encoding to gzip/deflate on all model HTTP clients. See spring-ai issue #2345.
 	private RestClient.Builder getProxiedRestClientBuilder(ModelConfigDTO config) {
 		if (config.getProxyEnabled() == null || !config.getProxyEnabled()) {
-			return RestClient.builder();
+			return RestClient.builder().defaultHeader("Accept-Encoding", "gzip, deflate");
 		}
 
 		// 打印同步代理日志
@@ -137,12 +140,12 @@ public class DynamicModelFactory {
 			.setDefaultCredentialsProvider(credsProvider)
 			.build();
 
-		return RestClient.builder().requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient));
+		return RestClient.builder().requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient)).defaultHeader("Accept-Encoding", "gzip, deflate");
 	}
 
 	private WebClient.Builder getProxiedWebClientBuilder(ModelConfigDTO config) {
 		if (config.getProxyEnabled() == null || !config.getProxyEnabled()) {
-			return WebClient.builder();
+			return WebClient.builder().defaultHeader("Accept-Encoding", "gzip, deflate");
 		}
 
 		log.info("【Proxy-Init】Model [{}] is using ASYNC (Netty) proxy -> {}:{}", config.getModelName(),
@@ -159,7 +162,7 @@ public class DynamicModelFactory {
 			}
 		});
 
-		return WebClient.builder().clientConnector(new ReactorClientHttpConnector(nettyClient));
+		return WebClient.builder().clientConnector(new ReactorClientHttpConnector(nettyClient)).defaultHeader("Accept-Encoding", "gzip, deflate");
 	}
 
 }
