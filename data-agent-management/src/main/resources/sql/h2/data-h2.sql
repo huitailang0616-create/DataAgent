@@ -56,3 +56,7 @@ INSERT INTO business_knowledge (id, business_term, description, synonyms, is_rec
 (6, '复购用户', '复购用户有多少？复购用户的定义：下单次数>=2次的用户。SQL: SELECT COUNT(*) FROM (SELECT user_id FROM orders GROUP BY user_id HAVING COUNT(*)>=2) t', '回头客,多次购买用户', 1, 1, NOW(), NOW()),
 (7, '动销商品', '动销商品有哪些？动销商品的定义：出现在订单明细order_items中的商品，至少被购买过一次；未出现在order_items中的商品是未动销商品。', '已售商品,有销量商品', 1, 1, NOW(), NOW())
 ON DUPLICATE KEY UPDATE business_term=VALUES(business_term), description=VALUES(description), synonyms=VALUES(synonyms), is_recall=VALUES(is_recall);
+
+INSERT INTO business_knowledge (id, business_term, description, synonyms, is_recall, agent_id, created_time, updated_time) VALUES
+(8, 销售额, 销售额是多少？销售额的计算口径：销售额 = 订单明细order_items的 quantity*unit_price 之和，统计全部订单，不限定订单状态，不要用orders.total_amount代替，也不要加status过滤。商品销售额按product_id分组，分类销售额经product_categories关联categories分组。, 销售金额,营收, 1, 1, NOW(), NOW())
+ON DUPLICATE KEY UPDATE business_term=VALUES(business_term), description=VALUES(description), synonyms=VALUES(synonyms), is_recall=VALUES(is_recall);
