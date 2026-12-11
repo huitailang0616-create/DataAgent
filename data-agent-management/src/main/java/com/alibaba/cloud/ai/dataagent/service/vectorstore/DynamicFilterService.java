@@ -65,8 +65,11 @@ public class DynamicFilterService {
 
 			case DocumentMetadataConstant.BUSINESS_TERM:
 				// 场景 B: 业务知识 -> 查 business_knowledge 表的需要召回的
-				List<Long> recalledBusinessKnowledgeIds = businessKnowledgeMapper
-					.selectRecalledKnowledgeIds(Long.valueOf(agentId));
+				List<Integer> recalledBusinessKnowledgeIds = businessKnowledgeMapper
+					.selectRecalledKnowledgeIds(Long.valueOf(agentId))
+					.stream()
+					.map(Long::intValue)
+					.toList();
 
 				if (recalledBusinessKnowledgeIds.isEmpty()) {
 					log.warn("Agent {} has no recalled business terms. Returning empty filter signal.", agentId);

@@ -190,7 +190,7 @@ public class BusinessKnowledgeServiceImpl implements BusinessKnowledgeService {
 	private Map<String, Object> vectorMetadata(BusinessKnowledge knowledge) {
 		Map<String, Object> metadata = new HashMap<>();
 		metadata.put(Constant.AGENT_ID, knowledge.getAgentId().toString());
-		metadata.put(DocumentMetadataConstant.DB_BUSINESS_TERM_ID, knowledge.getId());
+		metadata.put(DocumentMetadataConstant.DB_BUSINESS_TERM_ID, knowledge.getId().intValue());
 		metadata.put(DocumentMetadataConstant.VECTOR_TYPE, DocumentMetadataConstant.BUSINESS_TERM);
 		return metadata;
 	}
