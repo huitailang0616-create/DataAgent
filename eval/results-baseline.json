@@ -1,0 +1,727 @@
+[
+  {
+    "id": 1,
+    "tier": "simple",
+    "question": "一共有多少个注册用户？",
+    "standard_sql": "SELECT COUNT(*) FROM users",
+    "agent_sql": "SELECT COUNT(*) AS total_users FROM users",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        5
+      ]
+    ],
+    "actual": [
+      [
+        "5"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.5
+  },
+  {
+    "id": 2,
+    "tier": "simple",
+    "question": "每个订单状态各有多少单？",
+    "standard_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+    "agent_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "cancelled",
+        1
+      ],
+      [
+        "completed",
+        6
+      ],
+      [
+        "pending",
+        3
+      ]
+    ],
+    "actual": [
+      [
+        "cancelled",
+        "1"
+      ],
+      [
+        "completed",
+        "6"
+      ],
+      [
+        "pending",
+        "3"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 3.6
+  },
+  {
+    "id": 3,
+    "tier": "simple",
+    "question": "价格最高的商品叫什么、多少钱？",
+    "standard_sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1",
+    "agent_sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "笔记本电脑",
+        4999.0
+      ]
+    ],
+    "actual": [
+      [
+        "笔记本电脑",
+        "4999.00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 3.7
+  },
+  {
+    "id": 4,
+    "tier": "simple",
+    "question": "库存低于10的商品有哪些？",
+    "standard_sql": "SELECT name, stock FROM products WHERE stock < 10",
+    "agent_sql": "SELECT id, name, stock, price, created_at FROM products WHERE stock < 10",
+    "agent_sql_count": 1,
+    "expected": [],
+    "actual": [],
+    "pass": true,
+    "error": null,
+    "seconds": 3.9
+  },
+  {
+    "id": 5,
+    "tier": "simple",
+    "question": "已完成订单的总金额是多少？",
+    "standard_sql": "SELECT SUM(total_amount) FROM orders WHERE status='completed'",
+    "agent_sql": "SELECT SUM(total_amount) FROM orders WHERE status = 'completed'",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        11142.0
+      ]
+    ],
+    "actual": [
+      [
+        "11142.00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.2
+  },
+  {
+    "id": 6,
+    "tier": "simple",
+    "question": "一共有多少个商品分类？",
+    "standard_sql": "SELECT COUNT(*) FROM categories",
+    "agent_sql": "SELECT COUNT(*) AS total_categories FROM categories",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        5
+      ]
+    ],
+    "actual": [
+      [
+        "5"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.3
+  },
+  {
+    "id": 7,
+    "tier": "simple",
+    "question": "平均每单金额是多少？",
+    "standard_sql": "SELECT AVG(total_amount) FROM orders",
+    "agent_sql": "SELECT SUM(total_amount) / COUNT(*) AS avg_order_amount FROM orders WHERE status = 'completed'",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        1179.9
+      ]
+    ],
+    "actual": [
+      [
+        "1857.0000000000000000000000000000000000000000"
+      ]
+    ],
+    "pass": false,
+    "error": null,
+    "seconds": 4.5
+  },
+  {
+    "id": 8,
+    "tier": "simple",
+    "question": "最近一笔订单是什么时间下的？",
+    "standard_sql": "SELECT MAX(order_date) FROM orders",
+    "agent_sql": "SELECT order_date FROM orders ORDER BY order_date DESC LIMIT 1",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "2025-06-07 18:00:00"
+      ]
+    ],
+    "actual": [
+      [
+        "2025-06-07 18:00:00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.0
+  },
+  {
+    "id": 9,
+    "tier": "medium",
+    "question": "每个用户下了多少单？包括没下过单的用户",
+    "standard_sql": "SELECT u.username, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id=u.id GROUP BY u.id, u.username",
+    "agent_sql": "SELECT u.id AS user_id, u.username, COUNT(o.id) AS order_count\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nGROUP BY u.id, u.username\nORDER BY u.id",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "alice",
+        2
+      ],
+      [
+        "bob",
+        2
+      ],
+      [
+        "cathy",
+        2
+      ],
+      [
+        "daniel",
+        2
+      ],
+      [
+        "emily",
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "1",
+        "alice",
+        "2"
+      ],
+      [
+        "2",
+        "bob",
+        "2"
+      ],
+      [
+        "3",
+        "cathy",
+        "2"
+      ],
+      [
+        "4",
+        "daniel",
+        "2"
+      ],
+      [
+        "5",
+        "emily",
+        "2"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.6
+  },
+  {
+    "id": 10,
+    "tier": "medium",
+    "question": "消费金额最高的5个用户是谁？",
+    "standard_sql": "SELECT u.username, SUM(o.total_amount) AS amt FROM users u JOIN orders o ON o.user_id=u.id GROUP BY u.id, u.username ORDER BY amt DESC LIMIT 5",
+    "agent_sql": "SELECT u.id, u.username, SUM(o.total_amount) AS total_spent FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id, u.username ORDER BY total_spent DESC LIMIT 5",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "emily",
+        5242.0
+      ],
+      [
+        "alice",
+        3902.0
+      ],
+      [
+        "cathy",
+        1728.0
+      ],
+      [
+        "daniel",
+        464.0
+      ],
+      [
+        "bob",
+        463.0
+      ]
+    ],
+    "actual": [
+      [
+        "5",
+        "emily",
+        "5242.00"
+      ],
+      [
+        "1",
+        "alice",
+        "3902.00"
+      ],
+      [
+        "3",
+        "cathy",
+        "1728.00"
+      ],
+      [
+        "4",
+        "daniel",
+        "464.00"
+      ],
+      [
+        "2",
+        "bob",
+        "463.00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.5
+  },
+  {
+    "id": 11,
+    "tier": "medium",
+    "question": "购买数量最高的商品是什么？",
+    "standard_sql": "SELECT p.name, SUM(oi.quantity) AS qty FROM products p JOIN order_items oi ON oi.product_id=p.id GROUP BY p.id, p.name ORDER BY qty DESC LIMIT 1",
+    "agent_sql": "SELECT p.id, p.name, SUM(oi.quantity) AS total_quantity FROM order_items oi JOIN products p ON oi.product_id = p.id GROUP BY p.id, p.name ORDER BY total_quantity DESC LIMIT 1",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "牛奶",
+        9
+      ]
+    ],
+    "actual": [
+      [
+        "5",
+        "牛奶",
+        "9"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 3.5
+  },
+  {
+    "id": 12,
+    "tier": "medium",
+    "question": "每个分类下有多少个商品？",
+    "standard_sql": "SELECT c.name, COUNT(pc.product_id) FROM categories c LEFT JOIN product_categories pc ON pc.category_id=c.id GROUP BY c.id, c.name",
+    "agent_sql": "SELECT c.name AS category_name, COUNT(pc.product_id) AS product_count FROM categories c LEFT JOIN product_categories pc ON c.id = pc.category_id GROUP BY c.id, c.name",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "电子产品",
+        3
+      ],
+      [
+        "服装",
+        2
+      ],
+      [
+        "图书",
+        2
+      ],
+      [
+        "家居用品",
+        2
+      ],
+      [
+        "食品",
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "电子产品",
+        "3"
+      ],
+      [
+        "服装",
+        "2"
+      ],
+      [
+        "图书",
+        "2"
+      ],
+      [
+        "家居用品",
+        "2"
+      ],
+      [
+        "食品",
+        "2"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.9
+  },
+  {
+    "id": 13,
+    "tier": "medium",
+    "question": "哪个商品出现在订单明细里的次数最多？",
+    "standard_sql": "SELECT p.name, COUNT(*) AS cnt FROM products p JOIN order_items oi ON oi.product_id=p.id GROUP BY p.id, p.name ORDER BY cnt DESC LIMIT 1",
+    "agent_sql": "SELECT p.id, p.name, COUNT(*) AS appear_count\nFROM order_items oi\nJOIN products p ON oi.product_id = p.id\nGROUP BY p.id, p.name\nORDER BY appear_count DESC, p.id ASC\nLIMIT 1",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "牛奶",
+        4
+      ]
+    ],
+    "actual": [
+      [
+        "5",
+        "牛奶",
+        "4"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 3.8
+  },
+  {
+    "id": 14,
+    "tier": "medium",
+    "question": "已取消订单涉及多少个不同用户？",
+    "standard_sql": "SELECT COUNT(DISTINCT user_id) FROM orders WHERE status='cancelled'",
+    "agent_sql": "SELECT COUNT(DISTINCT user_id) AS cancelled_user_count FROM orders WHERE status = 'cancelled'",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        1
+      ]
+    ],
+    "actual": [
+      [
+        "1"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.3
+  },
+  {
+    "id": 15,
+    "tier": "medium",
+    "question": "每个月的订单数和总金额是多少？",
+    "standard_sql": "SELECT FORMATDATETIME(order_date,'yyyy-MM') AS m, COUNT(*), SUM(total_amount) FROM orders GROUP BY m ORDER BY m",
+    "agent_sql": "SELECT FORMATDATETIME(order_date, 'yyyy-MM') AS order_month, COUNT(*) AS order_count, SUM(total_amount) AS total_amount FROM orders GROUP BY FORMATDATETIME(order_date, 'yyyy-MM') ORDER BY order_month",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "2025-06",
+        10,
+        11799.0
+      ]
+    ],
+    "actual": [
+      [
+        "2025-06",
+        "10",
+        "11799.00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 3.9
+  },
+  {
+    "id": 16,
+    "tier": "medium",
+    "question": "客单价最高的用户是谁？",
+    "standard_sql": "SELECT u.username, SUM(o.total_amount)/COUNT(o.id) AS aov FROM users u JOIN orders o ON o.user_id=u.id GROUP BY u.id, u.username ORDER BY aov DESC LIMIT 1",
+    "agent_sql": null,
+    "agent_sql_count": 0,
+    "expected": [
+      [
+        "emily",
+        2621.0
+      ]
+    ],
+    "actual": null,
+    "pass": false,
+    "error": null,
+    "seconds": 2.9
+  },
+  {
+    "id": 17,
+    "tier": "medium",
+    "question": "从没被购买过的商品有哪些？",
+    "standard_sql": "SELECT p.name FROM products p LEFT JOIN order_items oi ON oi.product_id=p.id WHERE oi.id IS NULL",
+    "agent_sql": "SELECT p.id, p.name FROM products p LEFT JOIN order_items oi ON p.id = oi.product_id WHERE oi.product_id IS NULL",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "沙发"
+      ]
+    ],
+    "actual": [
+      [
+        "7",
+        "沙发"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.5
+  },
+  {
+    "id": 18,
+    "tier": "complex",
+    "question": "销售额最高的商品分类是什么？",
+    "standard_sql": "SELECT c.name, SUM(oi.quantity*oi.unit_price) AS amt FROM categories c JOIN product_categories pc ON pc.category_id=c.id JOIN order_items oi ON oi.product_id=pc.product_id GROUP BY c.id, c.name ORDER BY amt DESC LIMIT 1",
+    "agent_sql": "SELECT c.name, SUM(oi.quantity * oi.unit_price) AS sales_amount\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN product_categories pc ON oi.product_id = pc.product_id\nJOIN categories c ON pc.category_id = c.id\nWHERE o.status = 'completed'\nGROUP BY c.id, c.name\nORDER BY sales_amount DESC\nLIMIT 1",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "电子产品",
+        9196.0
+      ]
+    ],
+    "actual": [
+      [
+        "电子产品",
+        "9196.00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.7
+  },
+  {
+    "id": 19,
+    "tier": "complex",
+    "question": "GMV是多少？",
+    "standard_sql": "SELECT SUM(total_amount) FROM orders WHERE status IN ('completed','pending')",
+    "agent_sql": null,
+    "agent_sql_count": 0,
+    "expected": [
+      [
+        11734.0
+      ]
+    ],
+    "actual": null,
+    "pass": false,
+    "error": null,
+    "seconds": 3.2
+  },
+  {
+    "id": 20,
+    "tier": "complex",
+    "question": "复购用户有多少个？",
+    "standard_sql": "SELECT COUNT(*) FROM (SELECT user_id FROM orders GROUP BY user_id HAVING COUNT(*)>=2) t",
+    "agent_sql": null,
+    "agent_sql_count": 0,
+    "expected": [
+      [
+        5
+      ]
+    ],
+    "actual": null,
+    "pass": false,
+    "error": null,
+    "seconds": 3.0
+  },
+  {
+    "id": 21,
+    "tier": "complex",
+    "question": "每个分类的平均商品价格是多少？",
+    "standard_sql": "SELECT c.name, AVG(p.price) FROM categories c JOIN product_categories pc ON pc.category_id=c.id JOIN products p ON p.id=pc.product_id GROUP BY c.id, c.name",
+    "agent_sql": "SELECT c.name AS category_name, AVG(p.price) AS avg_price\nFROM categories c\nJOIN product_categories pc ON pc.category_id = c.id\nJOIN products p ON p.id = pc.product_id\nGROUP BY c.id, c.name",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "电子产品",
+        2865.6666666666665
+      ],
+      [
+        "服装",
+        244.0
+      ],
+      [
+        "图书",
+        54.0
+      ],
+      [
+        "家居用品",
+        1599.0
+      ],
+      [
+        "食品",
+        20.0
+      ]
+    ],
+    "actual": [
+      [
+        "电子产品",
+        "2865.666666666667"
+      ],
+      [
+        "服装",
+        "244.000000000000"
+      ],
+      [
+        "图书",
+        "54.000000000000"
+      ],
+      [
+        "家居用品",
+        "1599.000000000000"
+      ],
+      [
+        "食品",
+        "20.000000000000"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.0
+  },
+  {
+    "id": 22,
+    "tier": "complex",
+    "question": "购买过电子产品分类商品的用户有多少？",
+    "standard_sql": "SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN order_items oi ON oi.order_id=o.id JOIN product_categories pc ON pc.product_id=oi.product_id JOIN categories c ON c.id=pc.category_id WHERE c.name='电子产品'",
+    "agent_sql": "SELECT COUNT(DISTINCT o.user_id) FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN product_categories pc ON pc.product_id = oi.product_id JOIN categories c ON c.id = pc.category_id WHERE c.name = '电子产品'",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        3
+      ]
+    ],
+    "actual": [
+      [
+        "3"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.1
+  },
+  {
+    "id": 23,
+    "tier": "complex",
+    "question": "订单金额高于平均订单金额的订单有多少单？",
+    "standard_sql": "SELECT COUNT(*) FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)",
+    "agent_sql": "SELECT COUNT(*) AS order_count FROM orders WHERE total_amount > (SELECT AVG(total_amount) FROM orders)",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        3
+      ]
+    ],
+    "actual": [
+      [
+        "3"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.0
+  },
+  {
+    "id": 24,
+    "tier": "complex",
+    "question": "每个用户最近一次下单时间是什么时候？",
+    "standard_sql": "SELECT u.username, MAX(o.order_date) FROM users u LEFT JOIN orders o ON o.user_id=u.id GROUP BY u.id, u.username",
+    "agent_sql": "SELECT u.id AS user_id, u.username, MAX(o.order_date) AS last_order_time FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id, u.username",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "alice",
+        "2025-06-05 21:03:00"
+      ],
+      [
+        "bob",
+        "2025-06-06 08:10:00"
+      ],
+      [
+        "cathy",
+        "2025-06-06 14:48:00"
+      ],
+      [
+        "daniel",
+        "2025-06-07 10:15:00"
+      ],
+      [
+        "emily",
+        "2025-06-07 18:00:00"
+      ]
+    ],
+    "actual": [
+      [
+        "1",
+        "alice",
+        "2025-06-05 21:03:00"
+      ],
+      [
+        "2",
+        "bob",
+        "2025-06-06 08:10:00"
+      ],
+      [
+        "3",
+        "cathy",
+        "2025-06-06 14:48:00"
+      ],
+      [
+        "4",
+        "daniel",
+        "2025-06-07 10:15:00"
+      ],
+      [
+        "5",
+        "emily",
+        "2025-06-07 18:00:00"
+      ]
+    ],
+    "pass": true,
+    "error": null,
+    "seconds": 4.1
+  },
+  {
+    "id": 25,
+    "tier": "complex",
+    "question": "销售额最高的商品占总销售额的百分比是多少？",
+    "standard_sql": "SELECT p.name, SUM(oi.quantity*oi.unit_price)*100.0/(SELECT SUM(quantity*unit_price) FROM order_items) AS pct FROM products p JOIN order_items oi ON oi.product_id=p.id GROUP BY p.id, p.name ORDER BY pct DESC LIMIT 1",
+    "agent_sql": "SELECT CAST(MAX(product_sales) AS DECIMAL(18,6)) * 100.0 / SUM(product_sales) AS percentage\nFROM (\n    SELECT oi.product_id, SUM(oi.quantity * oi.unit_price) AS product_sales\n    FROM order_items oi\n    JOIN orders o ON oi.order_id = o.id\n    WHERE o.status = 'completed'\n    GROUP BY oi.product_id\n) t",
+    "agent_sql_count": 1,
+    "expected": [
+      [
+        "笔记本电脑",
+        43.67083078535861
+      ]
+    ],
+    "actual": [
+      [
+        "45.7825808224196354977562047806575693744848429343346460298562139390054034252220899349757"
+      ]
+    ],
+    "pass": false,
+    "error": null,
+    "seconds": 4.5
+  }
+]

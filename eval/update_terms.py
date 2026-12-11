@@ -1,0 +1,27 @@
+import json
+import urllib.request
+
+BASE = "http://localhost:8065"
+UPDATES = {
+    4: ("GMV", "GMV是多少？GMV的计算口径：GMV = 已完成(completed)和待处理(pending)订单的total_amount之和，不含已取消(cancelled)订单。SQL: SELECT SUM(total_amount) FROM orders WHERE status IN ('completed','pending')", "成交总额,交易总额"),
+    5: ("客单价", "客单价是多少？客单价的计算口径：客单价 = 订单总金额 / 订单数。用户客单价 SQL: SELECT SUM(total_amount)/COUNT(id) FROM orders GROUP BY user_id，不限定订单状态。", "平均订单金额,单均金额"),
+    6: ("复购用户", "复购用户有多少？复购用户的定义：下单次数>=2次的用户。SQL: SELECT COUNT(*) FROM (SELECT user_id FROM orders GROUP BY user_id HAVING COUNT(*)>=2) t", "回头客,多次购买用户"),
+    7: ("动销商品", "动销商品有哪些？动销商品的定义：出现在订单明细order_items中的商品，至少被购买过一次；未出现在order_items中的商品是未动销商品。", "已售商品,有销量商品"),
+}
+
+for kid, (term, desc, syn) in UPDATES.items():
+    body = {"businessTerm": term, "description": desc, "synonyms": syn, "isRecall": 1, "agentId": 1}
+    req = urllib.request.Request(
+        f"{BASE}/api/business-knowledge/{kid}",
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="PUT",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        print(term, resp.status)
+
+req = urllib.request.Request(
+    BASE + "/api/business-knowledge/refresh-vector-store?agentId=1", data=b"", method="POST"
+)
+with urllib.request.urlopen(req, timeout=120) as resp:
+    print("refresh", resp.status)
